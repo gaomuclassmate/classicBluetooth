@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:id="@+id/scan"
+        android:title="扫描蓝牙"
+        />
+
+    <item android:id="@+id/enable"
+        android:title="开启蓝牙"
+        />
+
+
+    <item android:id="@+id/close"
+        android:title="关闭蓝牙"
+        />
+
+    <item android:id="@+id/isSupport"
+        android:title="是否支持"
+        />
+
+    <item android:id="@+id/connect"
+        android:title="连接蓝牙"
+        />
+
+    <item android:id="@+id/discover"
+        android:title="发现设备"
+        />
+
+</menu>
