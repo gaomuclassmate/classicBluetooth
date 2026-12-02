@@ -2,12 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-<!--    必须又蓝牙硬件-->
+<!--    必须有蓝牙硬件-->
     <uses-feature android:name="android.hardware.bluetooth" android:required="true"/>
 <!--    低功耗蓝牙-->
 <!--    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>-->
 
-<!--    FINE位置需要动态申请-->
+    <!--    FINE位置需要动态申请-->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
@@ -16,8 +16,11 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
 
     <!--    运行时权限-->
+<!--    寻找蓝牙设备-->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+<!--    当前设备可以被其他蓝牙设备检测-->
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+<!--    配对蓝牙设备通信-->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
 
@@ -43,6 +46,10 @@
         <activity android:name="com.quick.classicbluetooth.MessageTransActivity"
             android:theme="@style/Theme.ClassicBluetooth"
             android:screenOrientation="portrait"/>
+
+        <activity android:name="com.quick.classicbluetooth.MyBluetoothHeadSetActivity"
+
+            />
     </application>
 
 </manifest>

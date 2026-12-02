@@ -114,6 +114,7 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        BlueUtil.init(this)
 
         bluetoothEnableLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
 
@@ -262,6 +263,9 @@ class MainActivity : AppCompatActivity() {
                     toastShow(this, "缺少扫描所需权限，请先授权")
                 }
 
+            }
+            R.id.hfp ->{
+                startActivity(Intent(this, MyBluetoothHeadSetActivity::class.java))
             }
 
 
