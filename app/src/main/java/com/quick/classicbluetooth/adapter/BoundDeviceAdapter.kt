@@ -36,6 +36,9 @@ class BoundDeviceAdapter: RecyclerView.Adapter<BoundDeviceAdapter.Myholder>() {
             tvName.text = "设备名称：${item.name}"
             tvMac.text = "设备mac地址：${item.address}"
         }
+        holder.item.root.setOnClickListener {
+            itemClickListener?.itemCLick(item)
+        }
     }
 
     override fun getItemCount(): Int {
@@ -44,5 +47,14 @@ class BoundDeviceAdapter: RecyclerView.Adapter<BoundDeviceAdapter.Myholder>() {
 
     class Myholder(var item: ItemBoundDeviceBinding): RecyclerView.ViewHolder(item.root) {
 
+    }
+
+    interface ItemClickListener{
+        fun itemCLick(device: BluetoothDevice)
+    }
+     var itemClickListener: ItemClickListener? = null
+
+    fun setItemCLickListener(itemClickListener: ItemClickListener){
+        this.itemClickListener = itemClickListener
     }
 }

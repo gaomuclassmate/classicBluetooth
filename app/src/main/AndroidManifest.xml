@@ -40,6 +40,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name="com.quick.classicbluetooth.MessageTransActivity"
+            android:theme="@style/Theme.ClassicBluetooth"
+            android:screenOrientation="portrait"/>
     </application>
 
 </manifest>

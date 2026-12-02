@@ -42,6 +42,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     lateinit var bluetoothEnableLauncher: ActivityResultLauncher<Intent>
+    private var foundList: MutableSet<String> = mutableSetOf()
 
     private val btMultiPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { map ->
@@ -140,6 +141,14 @@ class MainActivity : AppCompatActivity() {
         adapter = BoundDeviceAdapter()
         binding.listBoundDevice.adapter = adapter
         binding.listBoundDevice.layoutManager = LinearLayoutManager(this, RecyclerView.VERTICAL,false)
+        adapter.setItemCLickListener(object : BoundDeviceAdapter.ItemClickListener{
+            override fun itemCLick(device: BluetoothDevice) {
+
+                //开启一个子线程，进行连接蓝牙
+                ConnectThread(device,this@MainActivity).start()
+            }
+
+        })
 
     }
 

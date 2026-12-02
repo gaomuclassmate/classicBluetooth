@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical">
+    
+    
+    <androidx.appcompat.widget.Toolbar
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:id="@+id/toolbar"
+        app:title="蓝牙消息传递"/>
+
+    <TextView
+        android:id="@+id/tv_device"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="10dp"
+        android:text="设备名称"
+        android:textSize="25sp"/>
+
+    <EditText
+        android:id="@+id/et_message"
+        android:layout_width="match_parent"
+        android:ellipsize="end"
+        android:paddingVertical="5dp"
+        android:paddingHorizontal="5dp"
+        android:gravity="top"
+        android:text=""
+        android:layout_marginVertical="10dp"
+        android:layout_marginHorizontal="10dp"
+        android:background="@drawable/et_message_bg"
+        android:layout_height="200dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layoutDirection="rtl"
+            android:paddingHorizontal="10dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/mb_send"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textDirection="ltr"
+                android:backgroundTint="#8BC34A"
+                android:textColor="@color/black"
+                android:text="发送消息"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/mb_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textDirection="ltr"
+                android:layout_marginHorizontal="10dp"
+                android:backgroundTint="#8BC34A"
+                android:textColor="@color/black"
+                android:text="清除消息"/>
+
+        </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_accept"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="10dp"
+        android:text="接收消息"
+        android:textSize="25sp"/>
+
+    <EditText
+        android:id="@+id/et_accept"
+        android:layout_width="match_parent"
+        android:ellipsize="end"
+        android:paddingHorizontal="5dp"
+        android:gravity="center_vertical"
+        android:text=""
+        android:layout_marginVertical="10dp"
+        android:layout_marginHorizontal="10dp"
+        android:background="@drawable/et_message_bg"
+        android:layout_height="50dp"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/mb_clear_accept"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textDirection="ltr"
+        android:layout_marginHorizontal="10dp"
+        android:backgroundTint="#8BC34A"
+        android:textColor="@color/black"
+        android:text="清除接收的消息"/>
+
+
+
+
+
+
+
+
+    
+    
+    
+
+</LinearLayout>

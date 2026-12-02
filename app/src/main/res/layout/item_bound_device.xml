@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:orientation="vertical"
     android:gravity="center"
+    android:background="@drawable/item_click_bg"
     android:layout_height="70dp">
 
     <TextView
