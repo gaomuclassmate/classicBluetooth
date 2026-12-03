@@ -1,6 +1,8 @@
 package com.quick.classicbluetooth
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -143,10 +145,28 @@ class MainActivity : AppCompatActivity() {
         binding.listBoundDevice.adapter = adapter
         binding.listBoundDevice.layoutManager = LinearLayoutManager(this, RecyclerView.VERTICAL,false)
         adapter.setItemCLickListener(object : BoundDeviceAdapter.ItemClickListener{
-            override fun itemCLick(device: BluetoothDevice) {
 
+            @SuppressLint("MissingPermission")
+            override fun itemCLick(device: BluetoothDevice) {
                 //开启一个子线程，进行连接蓝牙
                 ConnectThread(device,this@MainActivity).start()
+                if (!BlueUtil.hasBluetoothConnectPermission(this@MainActivity)){
+                    return
+                }
+                Log.d("ly", "itemCLick: ")
+                val btClass = device.bluetoothClass
+                val major = btClass.majorDeviceClass
+                val fullDeviceClass = btClass.deviceClass
+                Log.d("ly", "major=$major full=$fullDeviceClass")
+                Log.d("ly", "isAudioService=${btClass.hasService(BluetoothClass.Service.AUDIO)}")
+                Log.d("ly", "isTelephony=${btClass.hasService(BluetoothClass.Service.TELEPHONY)}")
+                Log.d("ly", "toString: ${btClass}")
+                when(major){
+                    BluetoothClass.Device.Major.AUDIO_VIDEO -> Log.d("ly", "音频视频大类")
+                    BluetoothClass.Device.Major.PHONE -> Log.d("ly", "手机大类")
+                    BluetoothClass.Device.Major.COMPUTER -> Log.d("ly", "电脑大类")
+                    BluetoothClass.Device.Major.HEALTH -> Log.d("ly", "健康设备大类")
+                }
             }
 
         })
@@ -266,6 +286,9 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.hfp ->{
                 startActivity(Intent(this, MyBluetoothHeadSetActivity::class.java))
+            }
+            R.id.a2dp ->{
+                startActivity(Intent(this, AaDpActivity::class.java))
             }
 
 

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="A2DP"/>
+
+    <TextView
+        android:id="@+id/current_device"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="当前连接设备：无"/>
+    <TextView
+        android:id="@+id/current_state"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="当前连接状态：无"/>
+
+    <TextView
+        android:id="@+id/isplay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="是否在播放音乐：否"/>
+
+
+</LinearLayout>

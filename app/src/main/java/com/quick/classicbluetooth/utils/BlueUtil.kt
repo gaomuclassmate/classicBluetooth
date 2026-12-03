@@ -11,14 +11,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.RequiresPermission
 import androidx.core.content.ContextCompat
-import com.quick.classicbluetooth.adapter.HeadSetAdapter
-import com.quick.classicbluetooth.databinding.ActivityBlueHeadsetBinding
 
 object BlueUtil {
 
@@ -38,8 +34,13 @@ object BlueUtil {
     //蓝牙耳机,这个代理对象可以操作耳机的通话能力
     var bluetoothHeadset: BluetoothHeadset? = null
 
+
+
     //此监听器会在 BluetoothProfile 客户端连接到服务或与服务断开连接时通知客户端。
     private val profileListener = object : BluetoothProfile.ServiceListener {
+
+
+
 
         @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {

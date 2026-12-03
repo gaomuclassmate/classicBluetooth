@@ -1,12 +1,18 @@
 package com.quick.classicbluetooth.adapter
 
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.quick.classicbluetooth.databinding.ItemBoundDeviceBinding
+import com.quick.classicbluetooth.utils.BlueUtil
 import kotlin.collections.mutableListOf
 
 class HeadSetAdapter: RecyclerView.Adapter<HeadSetAdapter.Myholder>() {
+    private lateinit var bluetoothDevice: BluetoothDevice
+
+
     @JvmField
     var dataList = mutableListOf<HfpInfo>()
 
@@ -22,6 +28,7 @@ class HeadSetAdapter: RecyclerView.Adapter<HeadSetAdapter.Myholder>() {
         return Myholder(binding)
     }
 
+    @SuppressLint("MissingPermission")
     override fun onBindViewHolder(
         p0: Myholder,
         p1: Int
@@ -31,11 +38,22 @@ class HeadSetAdapter: RecyclerView.Adapter<HeadSetAdapter.Myholder>() {
             tvName.text = "设备名称：${hfpInfo.name}"
             tvMac.text = "设备mac地址：${hfpInfo.mac}"
         }
+        p0.binding.root.setOnClickListener {
+            if (BlueUtil.hasBluetoothConnectPermission(it.context)){
+                //因为此时我的耳机不支持语言识别
+//                BlueUtil.bluetoothHeadset?.startVoiceRecognition(bluetoothDevice)
+            }
+
+        }
 
     }
 
     override fun getItemCount(): Int {
         return dataList.size
+    }
+
+    fun setDevice(device: BluetoothDevice) {
+        this.bluetoothDevice = device
     }
 
 

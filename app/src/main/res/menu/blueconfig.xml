@@ -29,4 +29,8 @@
         android:title="进入hfp代理服务页面"
         />
 
+    <item android:id="@+id/a2dp"
+        android:title="进入A2DP页面"
+        />
+
 </menu>
