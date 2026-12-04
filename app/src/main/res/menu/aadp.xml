@@ -3,6 +3,7 @@
     <item android:id="@+id/remote_device"
         android:title="获取远程设备的类的信息"/>
 
-
+    <item android:id="@+id/getCodecConfig"
+        android:title="获取编解码器配置"/>
 
 </menu>

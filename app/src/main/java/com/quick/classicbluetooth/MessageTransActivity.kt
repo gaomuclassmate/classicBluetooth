@@ -14,6 +14,7 @@ class MessageTransActivity: AppCompatActivity() {
     companion object {
        const val DEVICENAME = "DEVICENAME"
        const val DEVICEMAC = "DEVICEMAC"
+       const val DEVICETYPE = "DEVICETYPE"
     }
 
 
@@ -102,7 +103,9 @@ class MessageTransActivity: AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         val name = intent.getStringExtra(DEVICENAME)?:""
         val mac = intent.getStringExtra(DEVICEMAC)
+        val type = intent.getIntExtra(DEVICETYPE,-1)
         binding.tvDevice.text = "设备mac:${mac}"
+        binding.tvType.text = "设备类型:${type}"
 
     }
 

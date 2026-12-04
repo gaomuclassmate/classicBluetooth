@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothCodecConfig
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
@@ -78,6 +79,11 @@ class AaDpActivity : AppCompatActivity() {
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile?) {
             if (profile == BluetoothProfile.A2DP) {
                 bluetoothA2dp = proxy as BluetoothA2dp
+//                val status = bluetoothA2dp?.supportedCodecTypes  获取蓝牙编解码器配置需要安卓15及以上
+
+
+
+
                 if (!BlueUtil.hasBluetoothConnectPermission(this@AaDpActivity)){
                     Log.d("ly", "权限不够 ")
                     return
@@ -142,6 +148,11 @@ class AaDpActivity : AppCompatActivity() {
                     BluetoothClass.Device.Major.COMPUTER -> Log.d("ly", "电脑大类")
                 }
             }
+            R.id.getCodecConfig ->{
+
+
+
+            }
 
         }
         return super.onOptionsItemSelected(item)
@@ -152,7 +163,6 @@ class AaDpActivity : AppCompatActivity() {
         val playFilter = IntentFilter(BluetoothA2dp.ACTION_PLAYING_STATE_CHANGED)
         registerReceiver(connectStateReceiver, connectFilter)
         registerReceiver(playStateReceiver, playFilter)
-
 
     }
 

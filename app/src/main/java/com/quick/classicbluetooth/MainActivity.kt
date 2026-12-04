@@ -16,15 +16,13 @@ import android.os.Looper
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
-import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
-import androidx.collection.arraySetOf
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -35,7 +33,6 @@ import com.quick.classicbluetooth.utils.BlueUtil
 import com.quick.classicbluetooth.utils.BlueUtil.enableBlue
 import com.quick.classicbluetooth.utils.BlueUtil.toastShow
 import com.quick.classicbluetooth.utils.LocationUtil
-import com.quick.classicbluetooth.utils.VersionUtil
 
 class MainActivity : AppCompatActivity() {
 
@@ -105,6 +102,36 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val boundStateReceiver = object : BroadcastReceiver(){
+
+        @SuppressLint("MissingPermission")
+        override fun onReceive(p0: Context, intent: Intent) {
+            if (intent.action == BluetoothDevice.ACTION_BOND_STATE_CHANGED){
+                val dev = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE) ?: return
+                val newState = intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1)
+                val prevState = intent.getIntExtra(BluetoothDevice.EXTRA_PREVIOUS_BOND_STATE, -1)
+                when (newState) {
+                    BluetoothDevice.BOND_BONDED -> {
+                        if (!BlueUtil.hasBluetoothConnectPermission(p0)){
+                            return
+                        }
+                        Log.d("ly", "配对成功：${dev.name}")
+                        toastShow(p0,"配对成功：${dev.name}")
+                    }
+                    BluetoothDevice.BOND_NONE -> {
+                        Log.d("ly", "配对失败 / 被取消")
+                        toastShow(p0,"配对失败 / 被取消")
+                    }
+                    BluetoothDevice.BOND_BONDING -> {
+                        Log.d("ly", "正在配对")
+                        toastShow(p0,"正在配对")
+                    }
+                }
+            }
+        }
+
+    }
+
     @RequiresApi(Build.VERSION_CODES.S)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -133,7 +160,9 @@ class MainActivity : AppCompatActivity() {
             }
 
         val filter = IntentFilter(BluetoothDevice.ACTION_FOUND)
+        val boundStatefilter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
         registerReceiver(receiver, filter)
+        registerReceiver(boundStateReceiver, boundStatefilter)
 
 
 
@@ -149,7 +178,13 @@ class MainActivity : AppCompatActivity() {
             @SuppressLint("MissingPermission")
             override fun itemCLick(device: BluetoothDevice) {
                 //开启一个子线程，进行连接蓝牙
-                ConnectThread(device,this@MainActivity).start()
+                ConnectThread(device,this@MainActivity,this@MainActivity.window.decorView).start()
+
+//                device.getIdentityAddressWithType()  //需要api 36
+
+
+
+
                 if (!BlueUtil.hasBluetoothConnectPermission(this@MainActivity)){
                     return
                 }
@@ -300,9 +335,12 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+
+
     override fun onDestroy() {
         super.onDestroy()
         unregisterReceiver(receiver)
+        unregisterReceiver(boundStateReceiver)
     }
 
 
