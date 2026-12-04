@@ -325,6 +325,10 @@ class MainActivity : AppCompatActivity() {
             R.id.a2dp ->{
                 startActivity(Intent(this, AaDpActivity::class.java))
             }
+            R.id.dev_filter ->{
+                startActivity(Intent(this, DeviceFilterActivity::class.java))
+
+            }
 
 
         }

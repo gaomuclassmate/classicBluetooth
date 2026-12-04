@@ -3,7 +3,14 @@
     <item android:id="@+id/remote_device"
         android:title="获取远程设备的类的信息"/>
 
-    <item android:id="@+id/getCodecConfig"
-        android:title="获取编解码器配置"/>
+    <item android:id="@+id/noti_access"
+        android:title="进入通知访问权限列表"/>
+
+    <item android:id="@+id/a2dp_next"
+        android:title="下一首"/>
+    <item android:id="@+id/a2dp_last"
+        android:title="上一首"/>
+    <item android:id="@+id/a2ap_stop"
+        android:title="切换音乐播放状态"/>
 
 </menu>

@@ -4,6 +4,8 @@
 
 <!--    必须有蓝牙硬件-->
     <uses-feature android:name="android.hardware.bluetooth" android:required="true"/>
+<!--    应用打算设置配套设备-->
+    <uses-feature android:name="android.software.companion_device_setup"/>
 <!--    低功耗蓝牙-->
 <!--    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>-->
 
@@ -22,6 +24,8 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
 <!--    配对蓝牙设备通信-->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    
+
 
 
 
@@ -51,6 +55,17 @@
 
             />
         <activity android:name="com.quick.classicbluetooth.AaDpActivity" />
+        <activity android:name="com.quick.classicbluetooth.DeviceFilterActivity" />
+
+
+        <service
+            android:name=".MyNotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

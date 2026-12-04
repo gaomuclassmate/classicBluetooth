@@ -33,4 +33,8 @@
         android:title="进入A2DP页面"
         />
 
+    <item android:id="@+id/dev_filter"
+        android:title="进入设备配套页面"
+        />
+
 </menu>
