@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+
+<!--    -    必须有蓝牙硬件&ndash;&gt;-->
+    <uses-feature android:name="android.hardware.bluetooth" android:required="true"/>
+    <!--    应用打算设置配套设备-->
+    <uses-feature android:name="android.software.companion_device_setup"/>
+    <!--    低功耗蓝牙-->
+        <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>
+
+    <!--    FINE位置需要动态申请-->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <uses-permission android:name="android.permission.BLUETOOTH"  android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"  android:maxSdkVersion="30"/>
+
+    <!--    运行时权限-->
+    <!--    寻找蓝牙设备 12+ -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <!--    当前设备可以被其他蓝牙设备检测-->
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <!--    配对蓝牙设备通信-->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <application
+        android:name=".AppContext"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.BLETheme">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+<!--        写了configChanges，旋转时 Activity **不会销毁重建**`onConfigurationChanged` 会回调；，-->
+        <activity android:name="com.quick.blu.BleMessageActivity"
+            android:theme="@style/Theme.ClassicBluetooth"
+            android:configChanges="orientation|screenSize"  />
+            />
+
+        <service android:name="com.quick.blu.BluetoothLeService" />
+    </application>
+
+</manifest>

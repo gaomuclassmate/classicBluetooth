@@ -28,4 +28,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "classicBluetooth"
 include(":app")
-include(":blu")
+include(":ble")

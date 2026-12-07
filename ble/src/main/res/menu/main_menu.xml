@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:id="@+id/is_support"
+        android:title="是否支持蓝牙低功耗"/>
+
+    <item android:id="@+id/start_scan"
+        android:title="开始扫描"/>
+
+    <item android:id="@+id/clear"
+        android:title="清除列表"/>
+
+</menu>

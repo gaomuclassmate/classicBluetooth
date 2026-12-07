@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Blu</string>
+    <string name="unknown_service">未知服务\n</string>
+    <string name="unknown_characteristic">未知特征值\n</string>
+</resources>
