@@ -121,6 +121,16 @@
         android:textColor="@color/black"
         android:text="清除接收的消息"/>
 
+        <com.google.android.material.button.MaterialButton
+        android:id="@+id/mb_send_character"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textDirection="ltr"
+        android:layout_marginHorizontal="10dp"
+        android:backgroundTint="#8BC34A"
+        android:textColor="@color/black"
+        android:text="发送特征值"/>
+
 
 
 

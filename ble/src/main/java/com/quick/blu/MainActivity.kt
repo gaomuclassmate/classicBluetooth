@@ -41,6 +41,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.quick.blu.BleMessageActivity.Companion.EXTRA_DATA
 import com.quick.blu.adapter.LeDeviceListAdapter
 import com.quick.blu.databinding.ActivityMainBinding
+import com.quick.blu.utils.BleTextDecoder
 import com.quick.blu.utils.BluetoothUtil
 import com.quick.blu.utils.PermissionUtil
 import java.util.UUID
@@ -59,6 +60,17 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         private const val STATE_DISCONNECTED = 0
         private const val STATE_CONNECTED = 2
     }
+
+    private var writeChar: BluetoothGattCharacteristic? = null
+    private val notificationTextDecoder = BleTextDecoder()
+
+    //服务UUID，串口服务
+    val SERVICE_UUID = UUID.fromString("0000ffe0-0000-1000-8000-00805f9b34fb")
+    //透传特征 UUID，串口数据，数据通道，用来手机和蓝牙模块进行通信的通道
+    val CHAR_UUID    = UUID.fromString("0000ffe1-0000-1000-8000-00805f9b34fb")
+
+    //搜索过滤 UUID，客户端特征配置。管道上的通知开关，打开之后设备会主动给你发数据
+    val CCCD_UUID    = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
 
     //远程service的实例
@@ -99,12 +111,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
     }
 
-    //服务UUID
-    val SERVICE_UUID = UUID.fromString("0000ffe0-0000-1000-8000-00805f9b34fb")
-    //透传特征 UUID
-    val CHAR_UUID    = UUID.fromString("0000ffe1-0000-1000-8000-00805f9b34fb")
-    //搜索过滤 UUID
-    val CCCD_UUID    = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+
 
     private fun broadcastUpdate(action: String) {
         val intent = Intent(action)
@@ -153,16 +160,20 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val bluetoothGattCallback = object : BluetoothGattCallback(){
 
+
+
         //连接 / 断开、连接失败，连接成功后一般在这里调用 `discoverServices`
         @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
         override fun onConnectionStateChange(gatt: BluetoothGatt?, status: Int, newState: Int) {
             super.onConnectionStateChange(gatt, status, newState)
             Log.d("ly", "onConnectionStateChange: ")
             if (status == BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_CONNECTED){
+                notificationTextDecoder.reset()
                 // 连接成功，开始发现服务
                 gatt?.discoverServices()
                 broadcastUpdate(ACTION_GATT_CONNECTED)
             }else if (newState == BluetoothProfile.STATE_DISCONNECTED){
+                notificationTextDecoder.reset()
                 gatt?.close()
                 broadcastUpdate(ACTION_GATT_DISCONNECTED)
             }
@@ -184,18 +195,58 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
             for (service in gatt.services) {
                 // 匹配你的目标服务 UUID，例如 BLE 串口服务
-                if (service.uuid == SERVICE_UUID) {
+                if (service.uuid == SERVICE_UUID) {   //找到串口透传功能的服务盒子
                     // 在这里拿发送、接收特征
-                    val writeChar = service.getCharacteristic(CHAR_UUID)
-                    val notifyChar = service.getCharacteristic(CHAR_UUID)
+
+                    writeChar = service.getCharacteristic(CHAR_UUID)?:continue
+
+                    val properties = writeChar!!.properties
+                    val descriptor = writeChar!!.getDescriptor(CCCD_UUID)
+
+                    if (descriptor == null) {
+                        Log.e("ly", "没有找到 CCCD 0x2902")
+                        continue
+                    }
+
+                    val enabledLocally =
+                        gatt.setCharacteristicNotification(writeChar!!, true)   //这个是本地安卓标记，让app准备接收通知
+
+                    val enableValue = when {
+                        properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0 -> {
+                            BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                        }
+
+                        properties and BluetoothGattCharacteristic.PROPERTY_INDICATE != 0 -> {
+                            BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
+                        }
+
+                        else -> {
+                            Log.e(
+                                "ly",
+                                "特征不支持通知：properties=$properties"
+                            )
+                            continue
+                        }
+                    }
+
+                    descriptor.value = enableValue
+                    val writeStarted = gatt.writeDescriptor(descriptor)  //让远端有数据了能够回调onCharacteristicChanged
+
+                    Log.d(
+                        "ly",
+                        "localEnabled=$enabledLocally, " +
+                                "writeCccdStarted=$writeStarted, " +
+                                "properties=$properties"
+                    )
+
                     // 如果要开启通知，在这里处理 CCCD
                     //`NOTIFY`：设备主动发数据给 App，**不需要 App 先读**；不需要 App 回复确认（最常用）
-                    notifyChar?.let {
-                        gatt.setCharacteristicNotification(it, true)
-                        val descriptor = it.getDescriptor(CCCD_UUID)
-                        descriptor?.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-                        gatt.writeDescriptor(descriptor)
-                    }
+//                    writeChar?.let {
+//                        gatt.setCharacteristicNotification(it, true)
+//                        val descriptor = it.getDescriptor(CCCD_UUID)
+//                        descriptor?.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+//                        gatt.writeDescriptor(descriptor)//打开通道的主动推送功能
+//                    }
                 }
             }
 
@@ -210,22 +261,57 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             status: Int
         ) {
             super.onCharacteristicWrite(gatt, characteristic, status)
-            Log.d("ly", "onCharacteristicWrite: ")
+            Log.d("ly", "onCharacteristicWrite:uuid:${characteristic?.uuid},status:${status} ")
         }
 
 
         //调用 `gatt.readCharacteristic(xxx)`才会回调
+//        override fun onCharacteristicRead(
+//            gatt: BluetoothGatt,
+//            characteristic: BluetoothGattCharacteristic,
+//            value: ByteArray,
+//            status: Int
+//        ) {
+//            super.onCharacteristicRead(gatt, characteristic, value, status)
+//            if (status == BluetoothGatt.GATT_SUCCESS) {
+////                broadcastUpdate(BluetoothLeService.ACTION_DATA_AVAILABLE, characteristic)
+//                val text = String(value, Charsets.UTF_8)
+//                Log.d("ly", "onCharacteristicRead:$text ")
+//            }
+//
+//        }
+
+
+        //安卓12或更低的版本，回调的是三参数的
         override fun onCharacteristicRead(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            value: ByteArray,
+            gatt: BluetoothGatt?,
+            characteristic: BluetoothGattCharacteristic?,
             status: Int
         ) {
-            super.onCharacteristicRead(gatt, characteristic, value, status)
-            if (status == BluetoothGatt.GATT_SUCCESS) {
-//                broadcastUpdate(BluetoothLeService.ACTION_DATA_AVAILABLE, characteristic)
-            }
+            super.onCharacteristicRead(gatt, characteristic, status)
 
+
+
+            if (status == BluetoothGatt.GATT_SUCCESS) {
+////                broadcastUpdate(BluetoothLeService.ACTION_DATA_AVAILABLE, characteristic)
+                val devName = characteristic?.let {
+                    Log.d("ly", "read status=$status, uuid=${characteristic.uuid}")
+                    val bytes = characteristic.value
+                    if (bytes.isEmpty()){
+                        Log.d(  "ly","读取成功但没有值，uuid=${characteristic.uuid}")
+                        null
+                    }else {
+                        val characName = SampleGattAttributes.lookup(it.uuid, "没有找到")
+                        Log.d("ly", "特征名称:$characName")
+                        String(bytes, Charsets.UTF_8)
+                    }
+
+                }
+                Log.d("ly", "远程的设备名称:$devName ")
+
+
+//
+            }
         }
 
 
@@ -236,10 +322,30 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             value: ByteArray
         ) {
             super.onCharacteristicChanged(gatt, characteristic, value)
-            val text = String(value, Charsets.UTF_8)
-            Log.d("ly", "onCharacteristicChanged:${text} ")
+            handleNotification(characteristic, value)
         }
 
+        override fun onCharacteristicChanged(
+            gatt: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic
+        ) {
+            super.onCharacteristicChanged(gatt, characteristic)
+            handleNotification(characteristic,  characteristic.value ?: byteArrayOf())
+        }
+
+        private fun handleNotification(
+            characteristic: BluetoothGattCharacteristic,
+            value: ByteArray
+        ) {
+            val text = notificationTextDecoder.decode(value)
+            Log.d(
+                "ly",
+                "onCharacteristicChanged,uuid=${characteristic.uuid}, " +
+                        "raw=${value.joinToString(" ") { "%02X".format(it) }}, " +
+                        "charset=${notificationTextDecoder.charsetName}, " +
+                        "text=$text"
+            )
+        }
 
         //调用 `gatt.writeDescriptor(xxx)`才会回调
         override fun onDescriptorWrite(
@@ -248,7 +354,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             status: Int
         ) {
             super.onDescriptorWrite(gatt, descriptor, status)
-            Log.d("ly", "onDescriptorWrite: ")
+            Log.d("ly", "onDescriptorWrite，status:$status,uuid:${descriptor?.uuid} ")
         }
 
 

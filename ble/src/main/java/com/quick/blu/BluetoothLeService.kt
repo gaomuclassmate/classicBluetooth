@@ -8,7 +8,9 @@ import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattService
+import android.bluetooth.BluetoothStatusCodes
 import android.content.Intent
+import android.os.Build
 import android.os.Binder
 import android.os.IBinder
 import android.util.Log
@@ -17,7 +19,7 @@ import androidx.annotation.RequiresPermission
 import com.quick.blu.utils.BluetoothUtil
 
 class BluetoothLeService: Service() {
-    private var bluetoothGatt: BluetoothGatt? = null
+    var bluetoothGatt: BluetoothGatt? = null
     private val binder = LocalBinder()
 
     private var bluetoothAdapter: BluetoothAdapter? = null
@@ -86,6 +88,55 @@ class BluetoothLeService: Service() {
             false
         }
 
+    }
+
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Suppress("DEPRECATION")
+    fun writeCharacteristic(
+        characteristic: BluetoothGattCharacteristic,
+        value: ByteArray
+    ): Boolean {
+        val gatt = bluetoothGatt ?: run {
+            Log.w("ly", "BluetoothGatt not initialized")
+            return false
+        }
+
+        val writeType = when {
+            characteristic.properties and
+                    BluetoothGattCharacteristic.PROPERTY_WRITE != 0 -> {
+                BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+            }
+
+            characteristic.properties and
+                    BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0 -> {
+                BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+            }
+
+            else -> {
+                Log.w(
+                    "ly",
+                    "Characteristic does not support write: " +
+                            "properties=${characteristic.properties}"
+                )
+                return false
+            }
+        }
+
+        val started = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt.writeCharacteristic(characteristic, value, writeType) ==
+                    BluetoothStatusCodes.SUCCESS
+        } else {
+            characteristic.writeType = writeType
+            characteristic.value = value
+            gatt.writeCharacteristic(characteristic)
+        }
+
+        Log.d(
+            "ly",
+            "writeCharacteristic uuid=${characteristic.uuid}, " +
+                    "size=${value.size}, writeType=$writeType, started=$started"
+        )
+        return started
     }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
